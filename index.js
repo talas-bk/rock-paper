@@ -80,4 +80,4 @@ function playGame() {
     console.log(`Tied rounds: ${ties}`);
 }
 
-// playGame()
+playGame()
