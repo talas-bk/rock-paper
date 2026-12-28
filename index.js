@@ -1,83 +1,137 @@
 
+    const buttons = document.querySelectorAll('.btns');
+    const restartBtn = document.querySelector('.restart');
+    const playBtn = document.querySelector('.play');
+    const papentDiv = document.querySelector('.parent');
+    const conteinerSpan = document.querySelector('.spans')
+    
+    const results = document.createElement('p');
+    const final = document.createElement('span')
+    const roundGame = document.createElement('p');
+    const winners = document.createElement('p');
+    const count = document.createElement('span');
+    const tiesRound = document.createElement('span');
+
+    final.setAttribute('style', 'margin-right:20px')
+    results.setAttribute('style', 'font-size: 20px');
+    winners.setAttribute('style', 'font-size:28px','color:grey');
+
+
 function getComputerChoice() {
     const computerRandom = Math.random();
     if (computerRandom >= 0 && computerRandom < 1 / 3) {
-        return 'rock'
+        return 'Rock'
     } else if (computerRandom >= 1 / 3 && computerRandom < 2 / 3) {
-        return 'paper'
+        return 'Paper'
     } else if(computerRandom >= 2 / 3 && computerRandom < 1) {
-        return 'scissor'
+        return 'Scissor'
     };
 };
 
-function getHumanChoice() {
-    const choices = ['rock', 'paper', 'scissor'];
-    const userInput = prompt('Enter rock ,paper or scissors:');
-
-    if (userInput === null) {
-        console.log('Game cancelled');
-        return null;
-    }
-
-    if (userInput === '') {
-        alert('Please type something.');
-        return null;
-    }
-
-    if (choices.includes(userInput)) {
-        return userInput;
-    }
-
-    alert('Please enter rock, paper, or scissor.');
-    return null;
-};
-
+ let humanScore = 0;
+ let computerScore = 0;
 
 function playGame() {
 
-    let humanScore = 0;
-    let computerScore = 0;
     let ties = 0;
-
-    function playRound(humanChoice, computerChoice) {
+    let round = 0;
+  
+  function playRound(humanChoice, computerChoice) {
         if (humanChoice === computerChoice) {
             ties++;
-            console.log(`Tie! You both chose ${humanChoice}.`);
-        } else if( (humanChoice === 'rock' && computerChoice === 'scissor') || 
-                   (humanChoice === 'paper' && computerChoice === 'rock') || 
-                   (humanChoice === 'scissor' && computerChoice === 'paper')
+            results.textContent = `Tie! You both chose ${humanChoice}.`;
+            papentDiv.insertAdjacentElement('afterbegin',results)
+
+        } else if( (humanChoice === 'Rock' && computerChoice === 'Scissor') || 
+                   (humanChoice === 'Paper' && computerChoice === 'Rock') || 
+                   (humanChoice === 'Scissor' && computerChoice === 'Paper')
         ) {
             humanScore++;
-            console.log(`You win this round: ${humanChoice} beats ${computerChoice}.`);
+            results.textContent = `You win this round: ${humanChoice} beats ${computerChoice}.`;
+            papentDiv.insertAdjacentElement('afterbegin',results)
+
         } else {
             computerScore++;
-            console.log(`Computer wins this round: ${computerChoice} beats ${humanChoice}.`);
+            results.textContent = `Computer wins this round: ${computerChoice} beats ${humanChoice}.`;
+            papentDiv.insertAdjacentElement('afterbegin',results)
         }
+};
 
-        console.log(`Score — You: ${humanScore}, Computer: ${computerScore}`);
-    }
+buttons.forEach((el) => {
+    el.addEventListener('click', () => {
 
-    for (let round = 1; round <= 5; round++) {
-        console.log(`Round ${round}`);
-        const humanChoice = getHumanChoice();
+        if (round >= 5) {
+            return;
+        };
+          round++;
 
-        if (humanChoice === null) {
+        roundGame.textContent = `Round ${round}`;
+        papentDiv.insertAdjacentElement('beforebegin',roundGame)
+   
+        playRound(el.id, getComputerChoice())
+
+        if (round === 5) {
+           setTimeout(() => {
+            if (humanScore > computerScore) {
+               winners.textContent = `You win the game! Final score: ${humanScore}–${computerScore}`;
+            } else if (computerScore > humanScore) {
+               winners.textContent = `Computer wins the game! Final score: ${computerScore}–${humanScore}`;
+            } else {
+               winners.textContent = `The game is a tie! Final score: ${humanScore}–${computerScore}`;
+            }
+
+            final.textContent = `Score — You: ${humanScore}, Computer: ${computerScore}`;
+            tiesRound.textContent = `Tied ${ties} time`;
+            papentDiv.insertAdjacentElement('afterbegin',winners);
+            conteinerSpan.append(final)  
+            conteinerSpan.append(tiesRound);
+
+            results.remove()
+
+           },1200)
+
+        }
+    });
+ });
+
+};
+
+let isRunning = false;
+
+function clickBtn() {
+   let countNum = 0;
+
+   if (isRunning) return;
+      isRunning = true
+ 
+   let interval = setInterval(() => {
+        if (countNum >= 3) {
             return;
         }
+         countNum++;
 
-        const computerChoice = getComputerChoice();
-        playRound(humanChoice, computerChoice);
-    }
+         count.textContent = countNum;
+         papentDiv.append(count);
 
-    if (humanScore > computerScore) {
-        console.log(`You win the game! Final score: ${humanScore}–${computerScore}`);
-    } else if (computerScore > humanScore) {
-        console.log(`Computer wins the game! Final score: ${computerScore}–${humanScore}`);
-    } else {
-        console.log(`The game is a tie! Final score: ${humanScore}–${computerScore}`);
-    }
+          if (countNum === 3) {
+           clearInterval(interval)
 
-    console.log(`Tied rounds: ${ties}`);
+           setTimeout(() => {
+             count.textContent = 'Game Start';
+            },1000)
+
+            setTimeout(() => {
+              count.remove(); 
+              playGame();
+            },2000)
+         }
+
+    },800);
+
 }
 
-playGame()
+playBtn.addEventListener('click', clickBtn)
+
+restartBtn.addEventListener('click', () => {
+    window.location.reload()
+})
